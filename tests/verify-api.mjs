@@ -183,7 +183,7 @@ await test('handler POST succeeds with mocked Gemini response and handles 429/em
   try {
     // 1. Success path
     globalThis.fetch = async (url, init) => {
-      assert.match(String(url), /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.8-flash:generateContent$/);
+      assert.match(String(url), /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent$/);
       assert.equal(init.headers['x-goog-api-key'], 'test-mock-key-never-real');
       assert.ok(!String(url).includes('test-mock-key-never-real'), 'API key must NOT be placed in URL query string');
       return {
@@ -199,6 +199,23 @@ await test('handler POST succeeds with mocked Gemini response and handles 429/em
     assert.equal(okRes.statusCode, 200);
     assert.equal(okRes.body.analysis.ats_score, 68);
     assert.equal(okRes.body.meta.mode, 'server');
+
+    // 1b. Thinking config LOW for gemini-3.8-flash
+    globalThis.fetch = async (url, init) => {
+      assert.match(String(url), /gemini-3\.8-flash:generateContent$/);
+      const payload = JSON.parse(init.body);
+      assert.equal(payload.generationConfig.thinkingConfig?.thinkingLevel, 'LOW');
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: JSON.stringify(VALID_AI_JSON) }] }, finishReason: 'STOP' }],
+        }),
+      };
+    };
+    const thinkRes = makeMockRes();
+    await handler({ method: 'POST', body: { resume: VALID_RESUME, jobDesc: VALID_JD, model: 'gemini-3.8-flash' } }, thinkRes);
+    assert.equal(thinkRes.statusCode, 200);
 
     // 2. Rate limit (429)
     globalThis.fetch = async () => ({

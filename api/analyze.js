@@ -11,12 +11,12 @@
  *  - GEMINI_MODEL    (optional, defaults to "gemini-3.8-flash")
  */
 
-export const DEFAULT_MODEL = 'gemini-3.8-flash';
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export const ALLOWED_MODELS = [
-  'gemini-3.8-flash',
-  'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
 ];
 
 export const LIMITS = {
@@ -25,7 +25,7 @@ export const LIMITS = {
   MIN_JOB_CHARS: 50,
   MAX_JOB_CHARS: 25000,
   MAX_CUSTOM_PROMPT_CHARS: 6000,
-  REQUEST_TIMEOUT_MS: 45000,
+  REQUEST_TIMEOUT_MS: 55000,
 };
 
 export const PERSONA_CONFIGS = {
@@ -564,6 +564,9 @@ export default async function handler(req, res) {
           maxOutputTokens: 3072,
           responseMimeType: 'application/json',
           responseSchema: RESPONSE_SCHEMA,
+          ...(model === 'gemini-3.8-flash' || model === 'gemini-3.6-flash'
+            ? { thinkingConfig: { thinkingLevel: 'LOW' } }
+            : {}),
         },
       }),
     });
@@ -644,7 +647,7 @@ export default async function handler(req, res) {
   } catch (err) {
     if (err?.name === 'AbortError') {
       return res.status(504).json({
-        error: 'Analysis request timed out after 45 seconds. Please try again.',
+        error: 'Analysis request timed out after 55 seconds. Try gemini-3.5-flash-lite for faster responses.',
         code: 'TIMEOUT',
       });
     }
