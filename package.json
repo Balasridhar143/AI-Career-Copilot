@@ -1,0 +1,14 @@
+{
+  "name": "rolelens-ai-career-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RoleLens — Advanced AI Career Copilot resume analyzer powered by Google Gemini API with PDF upload, saved history, prompt versioning, bilingual output, and secure Vercel serverless proxy.",
+  "scripts": {
+    "test": "node tests/verify-api.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+

@@ -1,0 +1,19 @@
+# Secrets & local environment files
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+
